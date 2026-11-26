@@ -1,0 +1,53 @@
+# Default SwiftLint rules stay on. This file only relaxes the ones that
+# are noisy in app code, and turns on a few opt-in rules that catch real mistakes.
+
+excluded:
+  - .build
+  - build
+  - DerivedData
+  - Carthage
+  - Pods
+
+line_length:
+  warning: 120
+  error: 160
+  ignores_urls: true
+  ignores_comments: true
+  ignores_function_declarations: true
+
+identifier_name:
+  min_length:
+    warning: 2
+  excluded:
+    - id
+    - x
+    - y
+
+function_body_length:
+  warning: 60
+  error: 100
+
+type_body_length:
+  warning: 350
+  error: 500
+
+file_length:
+  warning: 500
+  error: 1000
+
+nesting:
+  type_level:
+    warning: 2
+
+reporter: xcode
+
+opt_in_rules:
+  - empty_count
+  - explicit_init
+  - fatal_error_message
+  - first_where
+  - last_where
+  - modifier_order
+  - redundant_nil_coalescing
+  - sorted_imports
+  - unneeded_parentheses_in_closure_argument
