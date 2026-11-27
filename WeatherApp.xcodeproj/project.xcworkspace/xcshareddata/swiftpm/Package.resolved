@@ -1,0 +1,15 @@
+{
+  "originHash" : "901fe8f2589295b6e57c8cc07af685640363e7aff44dfbdc07af002239df1efa",
+  "pins" : [
+    {
+      "identity" : "ios-training",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ymm-oss/ios-training.git",
+      "state" : {
+        "revision" : "6f2de8449a9452486a26b0f83b0c522d5c126644",
+        "version" : "2.2.0"
+      }
+    }
+  ],
+  "version" : 3
+}
