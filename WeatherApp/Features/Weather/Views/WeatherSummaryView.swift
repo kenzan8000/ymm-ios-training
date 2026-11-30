@@ -1,7 +1,6 @@
 import SwiftUI
 
 /// The weather image with the minimum and maximum temperature labels directly under it.
-/// The image is a square of `side`. Each label is half of `side` wide.
 struct WeatherSummaryView: View {
     let side: CGFloat
 
