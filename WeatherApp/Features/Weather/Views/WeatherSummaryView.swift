@@ -15,9 +15,11 @@ struct WeatherSummaryView: View {
             HStack(spacing: 0) {
                 Text("--℃")
                     .foregroundStyle(.blue)
+                    .fixedSize()
                     .frame(width: side / 2)
                 Text("--℃")
                     .foregroundStyle(.red)
+                    .fixedSize()
                     .frame(width: side / 2)
             }
             .font(.title3)
