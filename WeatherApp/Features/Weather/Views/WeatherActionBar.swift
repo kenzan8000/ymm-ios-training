@@ -6,7 +6,7 @@ struct WeatherActionBar: View {
     var onClose: () -> Void = {}
     var onReload: () -> Void = {}
 
-    @ScaledMetric(relativeTo: .body) private var buttonInset: CGFloat = 12
+    private let spacing = Spacing()
 
     var body: some View {
         HStack(spacing: 0) {
@@ -14,11 +14,11 @@ struct WeatherActionBar: View {
             // from wrapping, and minWidth lets the bar grow instead of overlapping.
             Button("Close", action: onClose)
                 .fixedSize()
-                .padding(.horizontal, buttonInset)
+                .padding(.horizontal, spacing.medium)
                 .frame(minWidth: width / 2)
             Button("Reload", action: onReload)
                 .fixedSize()
-                .padding(.horizontal, buttonInset)
+                .padding(.horizontal, spacing.medium)
                 .frame(minWidth: width / 2)
         }
         .fixedSize(horizontal: true, vertical: false)
