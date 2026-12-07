@@ -3,16 +3,18 @@ import SwiftUI
 /// The Close and Reload buttons, each centered under one of the temperature labels.
 struct WeatherActionBar: View {
     let width: CGFloat
+    var onClose: () -> Void = {}
+    var onReload: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 0) {
             // At large text sizes a title can be wider than half of `width`. fixedSize stops it
             // from wrapping, and minWidth lets the bar grow instead of overlapping.
-            Button("Close") {}
+            Button("Close", action: onClose)
                 .fixedSize()
                 .padding(.horizontal, 12)
                 .frame(minWidth: width / 2)
-            Button("Reload") {}
+            Button("Reload", action: onReload)
                 .fixedSize()
                 .padding(.horizontal, 12)
                 .frame(minWidth: width / 2)

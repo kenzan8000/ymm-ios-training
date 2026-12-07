@@ -4,19 +4,27 @@ import SwiftUI
 struct WeatherView: View {
     private static let gapRatio: CGFloat = 0.4
 
+    private let viewModel: WeatherViewModel
     private let spacing = ScaledSpacing()
     // Rough text heights, only used to work out how much the image has to shrink.
     @ScaledMetric(relativeTo: .title3) private var labelHeight: CGFloat = 28
     @ScaledMetric(relativeTo: .body) private var buttonHeight: CGFloat = 44
 
+    init(viewModel: WeatherViewModel) {
+        self.viewModel = viewModel
+    }
+
     var body: some View {
         GeometryReader { proxy in
             let side = imageSide(in: proxy.size)
             let gap = spacing.value(ratio: Self.gapRatio, of: side)
-            WeatherSummaryView(side: side)
+            WeatherSummaryView(condition: viewModel.condition, side: side)
                 .overlay(alignment: .bottom) {
-                    WeatherActionBar(width: side)
-                        .alignmentGuide(.bottom) { $0[.top] - gap }
+                    WeatherActionBar(width: side) {
+                    } onReload: {
+                        Task { await viewModel.reload() }
+                    }
+                    .alignmentGuide(.bottom) { $0[.top] - gap }
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
         }
@@ -33,14 +41,22 @@ struct WeatherView: View {
 }
 
 #Preview("Default") {
-    WeatherView()
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService()))
+}
+
+#Preview("Cloudy") {
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .cloudy))
+}
+
+#Preview("Rainy") {
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .rainy))
 }
 
 #Preview("Large text") {
-    WeatherView()
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .sunny))
         .dynamicTypeSize(.accessibility3)
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
-    WeatherView()
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .sunny))
 }
