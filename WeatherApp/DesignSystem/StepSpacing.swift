@@ -1,6 +1,6 @@
 import SwiftUI
 
 /// Fixed spacing steps that follow Dynamic Type.
-struct Spacing: DynamicProperty {
+struct StepSpacing: DynamicProperty {
     @ScaledMetric(relativeTo: .body) var medium: CGFloat = 12
 }

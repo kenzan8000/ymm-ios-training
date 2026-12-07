@@ -5,7 +5,7 @@ struct WeatherView: View {
     private static let gapRatio: CGFloat = 0.4
 
     private let viewModel: WeatherViewModel
-    private let spacing = ScaledSpacing()
+    private let proportionalSpacing = ProportionalSpacing()
     // Rough text heights, only used to work out how much the image has to shrink.
     @ScaledMetric(relativeTo: .title3) private var labelHeight: CGFloat = 28
     @ScaledMetric(relativeTo: .body) private var buttonHeight: CGFloat = 44
@@ -17,7 +17,7 @@ struct WeatherView: View {
     var body: some View {
         GeometryReader { proxy in
             let side = imageSide(in: proxy.size)
-            let gap = spacing.value(ratio: Self.gapRatio, of: side)
+            let gap = proportionalSpacing.value(ratio: Self.gapRatio, of: side)
             WeatherSummaryView(condition: viewModel.condition, side: side)
                 .overlay(alignment: .bottom) {
                     WeatherActionBar(width: side) {
@@ -33,7 +33,7 @@ struct WeatherView: View {
     // Largest side with: side + labelHeight + 2 * (gapPerSide * side + buttonHeight) <= height
     // (the summary is centered, so the space below it is mirrored above it).
     private func imageSide(in size: CGSize) -> CGFloat {
-        let gapPerSide = spacing.value(ratio: Self.gapRatio, of: 1)
+        let gapPerSide = proportionalSpacing.value(ratio: Self.gapRatio, of: 1)
         let fixedHeight = labelHeight + 2 * buttonHeight
         let sideFittingHeight = (size.height - fixedHeight) / (1 + 2 * gapPerSide)
         return max(0, min(size.width / 2, sideFittingHeight))
