@@ -14,7 +14,7 @@ final class WeatherViewModel {
     }
 
     func reload() async {
-        if let condition = try? await service.fetchWeatherCondition() {
+        if let condition = try? await service.fetchWeatherCondition(at: "Tokyo") {
             self.condition = condition
         }
     }
