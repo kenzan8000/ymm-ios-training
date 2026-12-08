@@ -32,16 +32,8 @@ struct WeatherView: View {
             alertTitle,
             isPresented: isShowingError,
             presenting: viewModel.error
-        ) { error in
-            if error.canRetry {
-                Button("Try Again") {
-                    Task { await viewModel.reload() }
-                }
-                .keyboardShortcut(.defaultAction)
-                Button("Cancel", role: .cancel) {}
-            } else {
-                Button("Dismiss", role: .cancel) {}
-            }
+        ) { _ in
+            Button("Dismiss", role: .cancel) {}
         } message: { error in
             Text(error.alertMessage)
         }

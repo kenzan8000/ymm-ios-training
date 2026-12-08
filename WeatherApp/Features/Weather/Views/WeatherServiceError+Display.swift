@@ -18,12 +18,4 @@ extension WeatherServiceError {
             "Something went wrong while getting the forecast. Check your connection and try again."
         }
     }
-
-    /// Trying the same request again can only help when the failure was temporary.
-    var canRetry: Bool {
-        switch self {
-        case .invalidParameter: false
-        case .unknown, .unexpectedCondition, .malformedResponse: true
-        }
-    }
 }
