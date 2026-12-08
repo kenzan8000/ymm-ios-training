@@ -28,6 +28,32 @@ struct WeatherView: View {
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
         }
+        .alert(
+            Text(viewModel.error?.alertTitle ?? ""),
+            isPresented: isShowingError,
+            presenting: viewModel.error
+        ) { error in
+            if error.canRetry {
+                Button("Try Again") {
+                    Task { await viewModel.reload() }
+                }
+                .keyboardShortcut(.defaultAction)
+                Button("Cancel", role: .cancel) {}
+            } else {
+                Button("Dismiss", role: .cancel) {}
+            }
+        } message: { error in
+            Text(error.alertMessage)
+        }
+    }
+
+    private var isShowingError: Binding<Bool> {
+        Binding(
+            get: { viewModel.error != nil },
+            set: { isShowing in
+                if !isShowing { viewModel.dismissError() }
+            }
+        )
     }
 
     // Largest side with: side + labelHeight + 2 * (gapPerSide * side + buttonHeight) <= height
@@ -50,6 +76,14 @@ struct WeatherView: View {
 
 #Preview("Rainy") {
     WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .rainy))
+}
+
+#Preview("Unknown error") {
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .sunny, error: .unknown))
+}
+
+#Preview("Invalid parameter") {
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .sunny, error: .invalidParameter))
 }
 
 #Preview("Large text") {
