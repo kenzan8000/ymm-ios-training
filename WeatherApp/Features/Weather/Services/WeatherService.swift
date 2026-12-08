@@ -1,6 +1,8 @@
+import Foundation
+
 /// Fetches weather data. The view model depends on this protocol, never on `YumemiWeather`.
 nonisolated protocol WeatherService: Sendable {
-    func fetchWeatherCondition(at area: String) async throws -> WeatherCondition
+    func fetchWeather(at area: String, date: Date) async throws -> Weather
 }
 
 nonisolated enum WeatherServiceError: Error, Equatable {
@@ -10,4 +12,6 @@ nonisolated enum WeatherServiceError: Error, Equatable {
     case unknown
     /// The API returned a condition this app does not know.
     case unexpectedCondition(String)
+    /// The API returned JSON that is missing a field or has a field of the wrong type.
+    case malformedResponse
 }

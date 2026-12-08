@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 
 /// UI state for the weather screen.
@@ -8,7 +9,7 @@ final class WeatherViewModel {
     private static let area = "Tokyo"
 
     /// The weather shown on screen.
-    private(set) var condition: WeatherCondition?
+    private(set) var weather: Weather?
     /// Why the last reload failed.
     private(set) var error: WeatherServiceError?
 
@@ -16,18 +17,18 @@ final class WeatherViewModel {
 
     init(
         service: any WeatherService,
-        condition: WeatherCondition? = nil,
+        weather: Weather? = nil,
         error: WeatherServiceError? = nil
     ) {
         self.service = service
-        self.condition = condition
+        self.weather = weather
         self.error = error
     }
 
     func reload() async {
         error = nil
         do {
-            condition = try await service.fetchWeatherCondition(at: Self.area)
+            weather = try await service.fetchWeather(at: Self.area, date: Date())
         } catch {
             self.error = (error as? WeatherServiceError) ?? .unknown
         }

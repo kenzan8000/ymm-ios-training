@@ -18,7 +18,7 @@ struct WeatherView: View {
         GeometryReader { proxy in
             let side = imageSide(in: proxy.size)
             let gap = proportionalSpacing.value(ratio: Self.gapRatio, of: side)
-            WeatherSummaryView(condition: viewModel.condition, side: side)
+            WeatherSummaryView(condition: viewModel.weather?.condition, side: side)
                 .overlay(alignment: .bottom) {
                     WeatherActionBar(width: side) {
                     } onReload: {
@@ -76,26 +76,30 @@ struct WeatherView: View {
 }
 
 #Preview("Cloudy") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .cloudy))
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample(.cloudy)))
 }
 
 #Preview("Rainy") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .rainy))
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample(.rainy)))
 }
 
 #Preview("Unknown error") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .sunny, error: .unknown))
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample(), error: .unknown))
 }
 
 #Preview("Invalid parameter") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .sunny, error: .invalidParameter))
+    WeatherView(viewModel: WeatherViewModel(
+        service: MockWeatherService(),
+        weather: .sample(),
+        error: .invalidParameter
+    ))
 }
 
 #Preview("Large text") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .sunny))
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample()))
         .dynamicTypeSize(.accessibility3)
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), condition: .sunny))
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample()))
 }
