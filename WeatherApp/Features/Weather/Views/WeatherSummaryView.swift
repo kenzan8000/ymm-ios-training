@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The weather image with the minimum and maximum temperature labels directly under it.
 struct WeatherSummaryView: View {
-    let condition: WeatherCondition?
+    let weather: Weather?
     let side: CGFloat
 
     var body: some View {
@@ -10,12 +10,11 @@ struct WeatherSummaryView: View {
             icon
                 .frame(width: side, height: side)
             HStack(spacing: 0) {
-                // TODO: Show real temperatures as Measurement<UnitTemperature> so the unit follows the region (session 4).
-                Text("--℃")
+                Text(weather?.minTemperatureText ?? "--")
                     .foregroundStyle(.blue)
                     .fixedSize()
                     .frame(width: side / 2)
-                Text("--℃")
+                Text(weather?.maxTemperatureText ?? "--")
                     .foregroundStyle(.red)
                     .fixedSize()
                     .frame(width: side / 2)
@@ -24,9 +23,8 @@ struct WeatherSummaryView: View {
         }
     }
 
-    // No condition yet: keep the space, draw nothing.
     @ViewBuilder private var icon: some View {
-        if let condition {
+        if let condition = weather?.condition {
             Image(condition.image)
                 .resizable()
                 .scaledToFit()
@@ -38,17 +36,17 @@ struct WeatherSummaryView: View {
 }
 
 #Preview("Empty") {
-    WeatherSummaryView(condition: nil, side: 195)
+    WeatherSummaryView(weather: nil, side: 195)
 }
 
 #Preview("Sunny") {
-    WeatherSummaryView(condition: .sunny, side: 195)
+    WeatherSummaryView(weather: .sample(.sunny), side: 195)
 }
 
 #Preview("Cloudy") {
-    WeatherSummaryView(condition: .cloudy, side: 195)
+    WeatherSummaryView(weather: .sample(.cloudy), side: 195)
 }
 
 #Preview("Rainy") {
-    WeatherSummaryView(condition: .rainy, side: 195)
+    WeatherSummaryView(weather: .sample(.rainy), side: 195)
 }

@@ -18,7 +18,7 @@ struct WeatherView: View {
         GeometryReader { proxy in
             let side = imageSide(in: proxy.size)
             let gap = proportionalSpacing.value(ratio: Self.gapRatio, of: side)
-            WeatherSummaryView(condition: viewModel.weather?.condition, side: side)
+            WeatherSummaryView(weather: viewModel.weather, side: side)
                 .overlay(alignment: .bottom) {
                     WeatherActionBar(width: side) {
                     } onReload: {
