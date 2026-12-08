@@ -2,32 +2,24 @@ import SwiftUI
 
 /// The weather screen: the weather image with its temperature labels, and the Close and Reload buttons.
 struct WeatherView: View {
-    private static let gapRatio: CGFloat = 0.4
-
     private let viewModel: WeatherViewModel
-    private let proportionalSpacing = ProportionalSpacing()
-    // Rough text heights, only used to work out how much the image has to shrink.
-    @ScaledMetric(relativeTo: .title3) private var labelHeight: CGFloat = 28
-    @ScaledMetric(relativeTo: .body) private var buttonHeight: CGFloat = 44
+    private let stepSpacing = StepSpacing()
 
     init(viewModel: WeatherViewModel) {
         self.viewModel = viewModel
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            let side = imageSide(in: proxy.size)
-            let gap = proportionalSpacing.value(ratio: Self.gapRatio, of: side)
-            WeatherSummaryView(weather: viewModel.weather, side: side)
-                .overlay(alignment: .bottom) {
-                    WeatherActionBar(width: side) {
-                    } onReload: {
-                        Task { await viewModel.reload() }
-                    }
-                    .alignmentGuide(.bottom) { $0[.top] - gap }
-                }
-                .frame(width: proxy.size.width, height: proxy.size.height)
+        VStack(spacing: stepSpacing.large) {
+            // Invisible copy of the bar below. It balances the space so the summary stays centered.
+            WeatherActionBar().hidden()
+            WeatherSummaryView(weather: viewModel.weather)
+            WeatherActionBar {
+            } onReload: {
+                Task { await viewModel.reload() }
+            }
         }
+        .containerRelativeFrame(.horizontal) { width, _ in width / 2 }
         .alert(
             alertTitle,
             isPresented: isShowingError,
@@ -51,15 +43,6 @@ struct WeatherView: View {
                 if !isShowing { viewModel.dismissError() }
             }
         )
-    }
-
-    // Largest side with: side + labelHeight + 2 * (gapPerSide * side + buttonHeight) <= height
-    // (the summary is centered, so the space below it is mirrored above it).
-    private func imageSide(in size: CGSize) -> CGFloat {
-        let gapPerSide = proportionalSpacing.value(ratio: Self.gapRatio, of: 1)
-        let fixedHeight = labelHeight + 2 * buttonHeight
-        let sideFittingHeight = (size.height - fixedHeight) / (1 + 2 * gapPerSide)
-        return max(0, min(size.width / 2, sideFittingHeight))
     }
 }
 

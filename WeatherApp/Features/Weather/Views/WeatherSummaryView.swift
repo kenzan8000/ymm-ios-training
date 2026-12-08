@@ -3,21 +3,21 @@ import SwiftUI
 /// The weather image with the minimum and maximum temperature labels directly under it.
 struct WeatherSummaryView: View {
     let weather: Weather?
-    let side: CGFloat
 
     var body: some View {
         VStack(spacing: 0) {
-            icon
-                .frame(width: side, height: side)
+            Color.clear
+                .aspectRatio(1, contentMode: .fit)
+                .overlay { icon }
             HStack(spacing: 0) {
                 Text(weather?.minTemperatureText ?? "--")
                     .foregroundStyle(.blue)
                     .fixedSize()
-                    .frame(width: side / 2)
+                    .frame(maxWidth: .infinity)
                 Text(weather?.maxTemperatureText ?? "--")
                     .foregroundStyle(.red)
                     .fixedSize()
-                    .frame(width: side / 2)
+                    .frame(maxWidth: .infinity)
             }
             .font(.title3)
         }
@@ -29,24 +29,26 @@ struct WeatherSummaryView: View {
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(condition.tint)
-        } else {
-            Color.clear
         }
     }
 }
 
 #Preview("Empty") {
-    WeatherSummaryView(weather: nil, side: 195)
+    WeatherSummaryView(weather: nil)
+        .frame(width: 195)
 }
 
 #Preview("Sunny") {
-    WeatherSummaryView(weather: .sample(.sunny), side: 195)
+    WeatherSummaryView(weather: .sample(.sunny))
+        .frame(width: 195)
 }
 
 #Preview("Cloudy") {
-    WeatherSummaryView(weather: .sample(.cloudy), side: 195)
+    WeatherSummaryView(weather: .sample(.cloudy))
+        .frame(width: 195)
 }
 
 #Preview("Rainy") {
-    WeatherSummaryView(weather: .sample(.rainy), side: 195)
+    WeatherSummaryView(weather: .sample(.rainy))
+        .frame(width: 195)
 }
