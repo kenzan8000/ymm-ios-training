@@ -12,7 +12,8 @@ extension WeatherServiceError {
     var alertMessage: LocalizedStringKey {
         switch self {
         case .invalidParameter:
-            "The app asked for an area the weather service doesn't recognize. Please try again later."
+            // TODO: Suggest choosing another area once the list screen exists (session 13).
+            "The weather service doesn't support this area."
         case .unknown, .unexpectedCondition:
             "Something went wrong while getting the forecast. Check your connection and try again."
         }

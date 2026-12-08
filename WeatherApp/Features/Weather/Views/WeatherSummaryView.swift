@@ -10,6 +10,7 @@ struct WeatherSummaryView: View {
             icon
                 .frame(width: side, height: side)
             HStack(spacing: 0) {
+                // TODO: Show real temperatures as Measurement<UnitTemperature> so the unit follows the region (session 4).
                 Text("--℃")
                     .foregroundStyle(.blue)
                     .fixedSize()

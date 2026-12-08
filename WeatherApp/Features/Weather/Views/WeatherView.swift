@@ -29,7 +29,7 @@ struct WeatherView: View {
                 .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .alert(
-            Text(viewModel.error?.alertTitle ?? ""),
+            alertTitle,
             isPresented: isShowingError,
             presenting: viewModel.error
         ) { error in
@@ -45,6 +45,11 @@ struct WeatherView: View {
         } message: { error in
             Text(error.alertMessage)
         }
+    }
+
+    private var alertTitle: Text {
+        guard let error = viewModel.error else { return Text(verbatim: "") }
+        return Text(error.alertTitle)
     }
 
     private var isShowingError: Binding<Bool> {
