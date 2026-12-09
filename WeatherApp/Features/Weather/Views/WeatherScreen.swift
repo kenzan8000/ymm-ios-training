@@ -11,12 +11,9 @@ struct WeatherScreen: View {
 
     var body: some View {
         WeatherView(viewModel: viewModel, onClose: onClose)
-            .navigationBarBackButtonHidden()
     }
 }
 
 #Preview {
-    NavigationStack {
-        WeatherScreen(viewModel: WeatherViewModel(service: MockWeatherService()), onClose: {})
-    }
+    WeatherScreen(viewModel: WeatherViewModel(service: MockWeatherService()), onClose: {})
 }

@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 @Observable
 final class AppCoordinator {
-    var path: [Route] = []
+    private(set) var presentedRoute: Route?
 
     private let service: any WeatherService
 
@@ -13,15 +13,15 @@ final class AppCoordinator {
     }
 
     func showWeather() {
-        path.append(.weather)
+        presentedRoute = .weather
     }
 
     func closeWeather() {
-        path.removeAll()
+        presentedRoute = nil
     }
 
     @ViewBuilder
-    func destination(for route: Route) -> some View {
+    func screen(for route: Route) -> some View {
         switch route {
         case .weather:
             WeatherScreen(viewModel: WeatherViewModel(service: service), onClose: closeWeather)
