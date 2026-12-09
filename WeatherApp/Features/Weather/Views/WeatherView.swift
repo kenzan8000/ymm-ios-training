@@ -3,10 +3,12 @@ import SwiftUI
 /// The weather screen: the weather image with its temperature labels, and the Close and Reload buttons.
 struct WeatherView: View {
     private let viewModel: WeatherViewModel
+    private let onClose: () -> Void
     private let stepSpacing = StepSpacing()
 
-    init(viewModel: WeatherViewModel) {
+    init(viewModel: WeatherViewModel, onClose: @escaping () -> Void = {}) {
         self.viewModel = viewModel
+        self.onClose = onClose
     }
 
     var body: some View {
@@ -14,8 +16,7 @@ struct WeatherView: View {
             // Invisible copy of the bar below. It balances the space so the summary stays centered.
             WeatherActionBar().hidden()
             WeatherSummaryView(weather: viewModel.weather)
-            WeatherActionBar {
-            } onReload: {
+            WeatherActionBar(onClose: onClose) {
                 Task { await viewModel.reload() }
             }
         }
