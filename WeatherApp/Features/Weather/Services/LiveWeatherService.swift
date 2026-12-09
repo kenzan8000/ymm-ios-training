@@ -15,33 +15,39 @@ nonisolated struct LiveWeatherService: WeatherService {
         return try makeWeather(from: responseBody)
     }
 
-    // TODO: Replace with an Encodable request DTO (session 5).
     private func makeRequestBody(area: String, date: Date) throws -> String {
-        let object = ["area": area, "date": date.formatted(.iso8601)]
-        guard let data = try? JSONSerialization.data(withJSONObject: object),
+        let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        encoder.dateEncodingStrategy = .formatted(makeDateFormatter())
+        guard let data = try? encoder.encode(WeatherRequest(area: area, date: date)),
               let body = String(data: data, encoding: .utf8) else {
             throw WeatherServiceError.unknown
         }
         return body
     }
 
-    // TODO: Replace with a Decodable response DTO (session 5).
     private func makeWeather(from responseBody: String) throws -> Weather {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
         guard let data = responseBody.data(using: .utf8),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let value = object["weather_condition"] as? String,
-              let minimum = object["min_temperature"] as? Int,
-              let maximum = object["max_temperature"] as? Int else {
+              let response = try? decoder.decode(WeatherResponse.self, from: data) else {
             throw WeatherServiceError.malformedResponse
         }
-        guard let condition = WeatherCondition(rawValue: value) else {
-            throw WeatherServiceError.unexpectedCondition(value)
+        guard let condition = WeatherCondition(rawValue: response.weatherCondition) else {
+            throw WeatherServiceError.unexpectedCondition(response.weatherCondition)
         }
         return Weather(
             condition: condition,
-            minTemperature: Measurement(value: Double(minimum), unit: .celsius),
-            maxTemperature: Measurement(value: Double(maximum), unit: .celsius)
+            minTemperature: Measurement(value: Double(response.minTemperature), unit: .celsius),
+            maxTemperature: Measurement(value: Double(response.maxTemperature), unit: .celsius)
         )
+    }
+
+    private func makeDateFormatter() -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ssZZZZZ"
+        return formatter
     }
 
     private func convertToServiceError(_ error: any Error) -> WeatherServiceError {
