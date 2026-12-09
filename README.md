@@ -202,6 +202,18 @@ Put the list and the detail in the coordinator's `NavigationStack`. Detail is pu
 
 This session is not part of this app. It is a hunt for four bugs in the upstream UIKit `Example/`, with one issue and one pull request per bug. Do not import `Example/` here. Start it only when the user explicitly asks, and then ask whether they want that original hunt or a review of this SwiftUI app.
 
+## Comments
+
+Write for a developer reading the code, not for the person who requested it.
+
+- Start with what the type or function is, in one short sentence. Add more only for what a reader cannot see in the code, such as a constraint, a quirk, or a contract. Every sentence must tell the reader something new.
+- Comment what the code cannot say: a hidden constraint, an API quirk, a workaround, or a contract the caller relies on. Give the reason, and use as many sentences as that takes.
+- Do not restate what the code shows. If a name or a setting makes it obvious, a comment adds nothing.
+- Do not narrate your process or explain why you chose an approach. That belongs in the commit message or the chat.
+- Do not mention things that do not exist in the code, such as a field you chose not to add.
+- Use the project's vocabulary, such as "request body" and "response body". Do not invent new terms.
+- When unsure, leave the comment out. Before finishing, re-read every comment you wrote as a reviewer.
+
 ## Checklist
 
 Before finishing a session:
@@ -209,6 +221,7 @@ Before finishing a session:
 - Each new type sits in the layer its state requires, with the isolation in the table above.
 - `WeatherService` is the only caller of `YumemiWeather`.
 - Previews use a mock service.
+- Comments follow the Comments section.
 - Once a project exists, the session builds. Tests pass when the session touches them.
 - Stop after the named session.
 
