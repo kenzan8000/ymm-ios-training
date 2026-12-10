@@ -16,10 +16,8 @@ nonisolated struct LiveWeatherService: WeatherService {
     }
 
     private func makeRequestBody(area: String, date: Date) throws -> String {
-        let encoder = JSONEncoder()
-        encoder.keyEncodingStrategy = .convertToSnakeCase
-        encoder.dateEncodingStrategy = .formatted(makeDateFormatter())
-        guard let data = try? encoder.encode(WeatherRequest(area: area, date: date)),
+        let encoder: JSONEncoder = .weatherAPI()
+        guard let data = try? encoder.encode(WeatherRequestBody(area: area, date: date)),
               let body = String(data: data, encoding: .utf8) else {
             throw WeatherServiceError.unknown
         }
@@ -27,10 +25,9 @@ nonisolated struct LiveWeatherService: WeatherService {
     }
 
     private func makeWeather(from responseBody: String) throws -> Weather {
-        let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let decoder: JSONDecoder = .weatherAPI()
         guard let data = responseBody.data(using: .utf8),
-              let response = try? decoder.decode(WeatherResponse.self, from: data) else {
+              let response = try? decoder.decode(WeatherResponseBody.self, from: data) else {
             throw WeatherServiceError.malformedResponse
         }
         guard let condition = WeatherCondition(rawValue: response.weatherCondition) else {
@@ -41,13 +38,6 @@ nonisolated struct LiveWeatherService: WeatherService {
             minTemperature: Measurement(value: Double(response.minTemperature), unit: .celsius),
             maxTemperature: Measurement(value: Double(response.maxTemperature), unit: .celsius)
         )
-    }
-
-    private func makeDateFormatter() -> DateFormatter {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ssZZZZZ"
-        return formatter
     }
 
     private func convertToServiceError(_ error: any Error) -> WeatherServiceError {
