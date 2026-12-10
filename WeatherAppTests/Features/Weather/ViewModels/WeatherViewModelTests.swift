@@ -77,6 +77,52 @@ struct WeatherViewModelTests {
         #expect(viewModel.error == nil)
     }
 
+    @Test("Reload is loading while the service fetches and stops after success")
+    func loadingAroundSuccess() async {
+        let gate = FetchGate()
+        let viewModel = WeatherViewModel(service: GatedWeatherService(gate: gate, result: .success(.sample())))
+        #expect(!viewModel.isLoading)
+
+        let reload = Task { await viewModel.reload() }
+        await gate.waitUntilEntered()
+        #expect(viewModel.isLoading)
+
+        await gate.open()
+        await reload.value
+        #expect(!viewModel.isLoading)
+        #expect(viewModel.weather == .sample())
+    }
+
+    @Test("Reload stops loading after a failure")
+    func loadingAroundFailure() async {
+        let gate = FetchGate()
+        let viewModel = WeatherViewModel(service: GatedWeatherService(gate: gate, result: .failure(.unknown)))
+
+        let reload = Task { await viewModel.reload() }
+        await gate.waitUntilEntered()
+        #expect(viewModel.isLoading)
+
+        await gate.open()
+        await reload.value
+        #expect(!viewModel.isLoading)
+        #expect(viewModel.error == .unknown)
+    }
+
+    @Test("Reload does not call the service again while one is in flight")
+    func reloadWhileLoading() async {
+        let gate = FetchGate()
+        let viewModel = WeatherViewModel(service: GatedWeatherService(gate: gate, result: .success(.sample())))
+
+        let first = Task { await viewModel.reload() }
+        await gate.waitUntilEntered()
+        let second = Task { await viewModel.reload() }
+        await second.value
+
+        await gate.open()
+        await first.value
+        #expect(await gate.callCount == 1)
+    }
+
     @Test("Dismissing the error clears it")
     func dismissError() {
         let viewModel = WeatherViewModel(service: MockWeatherService(), error: .unknown)
@@ -85,6 +131,40 @@ struct WeatherViewModelTests {
         viewModel.dismissError()
 
         #expect(viewModel.error == nil)
+    }
+}
+
+/// Holds fetches open until a test releases them.
+private actor FetchGate {
+    private(set) var callCount = 0
+    private var release: CheckedContinuation<Void, Never>?
+    private var entryWaiter: CheckedContinuation<Void, Never>?
+
+    func enter() async {
+        callCount += 1
+        entryWaiter?.resume()
+        entryWaiter = nil
+        await withCheckedContinuation { release = $0 }
+    }
+
+    func waitUntilEntered() async {
+        if callCount > 0 { return }
+        await withCheckedContinuation { entryWaiter = $0 }
+    }
+
+    func open() {
+        release?.resume()
+        release = nil
+    }
+}
+
+private struct GatedWeatherService: WeatherService {
+    let gate: FetchGate
+    let result: Result<Weather, WeatherServiceError>
+
+    func fetchWeather(at area: String, date: Date) async throws -> Weather {
+        await gate.enter()
+        return try result.get()
     }
 }
 

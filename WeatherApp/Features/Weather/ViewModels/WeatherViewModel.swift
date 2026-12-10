@@ -12,20 +12,27 @@ final class WeatherViewModel {
     private(set) var weather: Weather?
     /// Why the last reload failed.
     private(set) var error: WeatherServiceError?
+    /// Whether a reload is in flight.
+    private(set) var isLoading: Bool
 
     private let service: any WeatherService
 
     init(
         service: any WeatherService,
         weather: Weather? = nil,
-        error: WeatherServiceError? = nil
+        error: WeatherServiceError? = nil,
+        isLoading: Bool = false
     ) {
         self.service = service
         self.weather = weather
         self.error = error
+        self.isLoading = isLoading
     }
 
     func reload() async {
+        guard !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
         do {
             weather = try await service.fetchWeather(at: Self.area, date: Date())
             error = nil
