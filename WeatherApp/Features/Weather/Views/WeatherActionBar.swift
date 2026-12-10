@@ -4,6 +4,7 @@ import SwiftUI
 struct WeatherActionBar: View {
     var onClose: () -> Void = {}
     var onReload: () -> Void = {}
+    var isReloadDisabled = false
 
     private let stepSpacing = StepSpacing()
 
@@ -14,6 +15,7 @@ struct WeatherActionBar: View {
                 .padding(.horizontal, stepSpacing.medium)
                 .frame(maxWidth: .infinity)
             Button("Reload", action: onReload)
+                .disabled(isReloadDisabled)
                 .fixedSize()
                 .padding(.horizontal, stepSpacing.medium)
                 .frame(maxWidth: .infinity)

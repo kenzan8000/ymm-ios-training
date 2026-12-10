@@ -16,9 +16,14 @@ struct WeatherView: View {
             // Invisible copy of the bar below. It balances the space so the summary stays centered.
             WeatherActionBar().hidden()
             WeatherSummaryView(weather: viewModel.weather)
-            WeatherActionBar(onClose: onClose) {
+                .overlay {
+                    if viewModel.isLoading {
+                        ProgressView()
+                    }
+                }
+            WeatherActionBar(onClose: onClose, onReload: {
                 Task { await viewModel.reload() }
-            }
+            }, isReloadDisabled: viewModel.isLoading)
         }
         .containerRelativeFrame(.horizontal) { width, _ in width / 2 }
         .alert(
@@ -57,6 +62,10 @@ struct WeatherView: View {
 
 #Preview("Rainy") {
     WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample(.rainy)))
+}
+
+#Preview("Loading") {
+    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample(), isLoading: true))
 }
 
 #Preview("Unknown error") {
