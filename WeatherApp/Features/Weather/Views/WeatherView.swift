@@ -4,12 +4,18 @@ import SwiftUI
 struct WeatherView: View {
     private let viewModel: WeatherViewModel
     private let onClose: () -> Void
+    private let onReload: () -> Void
     private let stepSpacing = StepSpacing()
     private let cornerRadius = CornerRadius()
 
-    init(viewModel: WeatherViewModel, onClose: @escaping () -> Void = {}) {
+    init(
+        viewModel: WeatherViewModel,
+        onClose: @escaping () -> Void = {},
+        onReload: @escaping () -> Void = {}
+    ) {
         self.viewModel = viewModel
         self.onClose = onClose
+        self.onReload = onReload
     }
 
     var body: some View {
@@ -25,9 +31,7 @@ struct WeatherView: View {
                             .background(.regularMaterial, in: .rect(cornerRadius: cornerRadius.medium))
                     }
                 }
-            WeatherActionBar(onClose: onClose, onReload: {
-                Task { await viewModel.reload() }
-            }, isReloadDisabled: viewModel.isLoading)
+            WeatherActionBar(onClose: onClose, onReload: onReload, isReloadDisabled: viewModel.isLoading)
         }
         .containerRelativeFrame(.horizontal) { width, _ in width / 2 }
         .alert(
