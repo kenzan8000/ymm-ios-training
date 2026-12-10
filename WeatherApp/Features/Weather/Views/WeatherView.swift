@@ -5,6 +5,7 @@ struct WeatherView: View {
     private let viewModel: WeatherViewModel
     private let onClose: () -> Void
     private let stepSpacing = StepSpacing()
+    private let cornerRadius = CornerRadius()
 
     init(viewModel: WeatherViewModel, onClose: @escaping () -> Void = {}) {
         self.viewModel = viewModel
@@ -19,6 +20,9 @@ struct WeatherView: View {
                 .overlay {
                     if viewModel.isLoading {
                         ProgressView()
+                            .controlSize(.large)
+                            .padding(stepSpacing.medium)
+                            .background(.regularMaterial, in: .rect(cornerRadius: cornerRadius.medium))
                     }
                 }
             WeatherActionBar(onClose: onClose, onReload: {
