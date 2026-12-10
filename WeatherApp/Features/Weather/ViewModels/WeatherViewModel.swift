@@ -26,9 +26,9 @@ final class WeatherViewModel {
     }
 
     func reload() async {
-        error = nil
         do {
             weather = try await service.fetchWeather(at: Self.area, date: Date())
+            error = nil
         } catch {
             self.error = (error as? WeatherServiceError) ?? .unknown
         }
