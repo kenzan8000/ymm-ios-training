@@ -8,7 +8,7 @@ nonisolated struct LiveWeatherService: WeatherService {
         let requestBody = try makeRequestBody(area: area, date: date)
         let responseBody: String
         do {
-            responseBody = try YumemiWeather.fetchWeather(requestBody)
+            responseBody = try YumemiWeather.syncFetchWeather(requestBody)
         } catch {
             throw convertToServiceError(error)
         }
