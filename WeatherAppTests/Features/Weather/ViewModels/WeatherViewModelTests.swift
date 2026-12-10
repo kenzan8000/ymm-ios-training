@@ -146,6 +146,22 @@ struct WeatherViewModelTests {
         #expect(await gate.callCount == 1)
     }
 
+    @Test("The view model is released after its in-flight reload is cancelled")
+    func releasedAfterCancel() async {
+        weak var weakViewModel: WeatherViewModel?
+        do {
+            let viewModel = WeatherViewModel(service: WaitingWeatherService())
+            weakViewModel = viewModel
+            let reload = Task { await viewModel.reload() }
+            while !viewModel.isLoading { await Task.yield() }
+
+            reload.cancel()
+            await reload.value
+        }
+
+        #expect(weakViewModel == nil)
+    }
+
     @Test("Dismissing the error clears it")
     func dismissError() {
         let viewModel = WeatherViewModel(service: MockWeatherService(), error: .unknown)
@@ -188,6 +204,24 @@ private struct GatedWeatherService: WeatherService {
     func fetchWeather(at area: String, date: Date) async throws -> Weather {
         await gate.enter()
         return try result.get()
+    }
+}
+
+/// Waits until its task is cancelled, then throws `.cancelled` like `LiveWeatherService`.
+private struct WaitingWeatherService: WeatherService {
+    private let seconds: Int
+
+    init(seconds: Int = 60) {
+        self.seconds = seconds
+    }
+
+    func fetchWeather(at area: String, date: Date) async throws -> Weather {
+        do {
+            try await Task.sleep(for: .seconds(seconds))
+        } catch {
+            throw WeatherServiceError.cancelled
+        }
+        return .sample()
     }
 }
 
