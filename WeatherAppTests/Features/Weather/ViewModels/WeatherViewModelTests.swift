@@ -43,16 +43,39 @@ struct WeatherViewModelTests {
 
         await viewModel.reload()
 
-        #expect(viewModel.error == error)
+        #expect(viewModel.alertError == error)
     }
 
     @Test("Reload shows the unknown error when the service throws another error")
     func reloadOtherError() async {
-        let viewModel = WeatherViewModel(service: ThrowingWeatherService(error: CancellationError()))
+        let viewModel = WeatherViewModel(service: ThrowingWeatherService(error: OtherError()))
 
         await viewModel.reload()
 
-        #expect(viewModel.error == .unknown)
+        #expect(viewModel.alertError == .unknown)
+    }
+
+    @Test("A cancelled reload shows no error and keeps the weather already shown")
+    func cancelledReloadChangesNothing() async {
+        let weather = Weather.sample(.rainy)
+        let viewModel = WeatherViewModel(
+            service: MockWeatherService(result: .failure(.cancelled)),
+            weather: weather
+        )
+
+        await viewModel.reload()
+
+        #expect(viewModel.alertError == nil)
+        #expect(viewModel.weather == weather)
+    }
+
+    @Test("A cancelled reload stops loading")
+    func cancelledReloadStopsLoading() async {
+        let viewModel = WeatherViewModel(service: MockWeatherService(result: .failure(.cancelled)))
+
+        await viewModel.reload()
+
+        #expect(!viewModel.isLoading)
     }
 
     @Test("A failed reload keeps the weather already shown")
@@ -70,11 +93,11 @@ struct WeatherViewModelTests {
     @Test("A successful reload clears the error")
     func reloadClearsError() async {
         let viewModel = WeatherViewModel(service: MockWeatherService(), error: .unknown)
-        #expect(viewModel.error != nil)
+        #expect(viewModel.alertError != nil)
 
         await viewModel.reload()
 
-        #expect(viewModel.error == nil)
+        #expect(viewModel.alertError == nil)
     }
 
     @Test("Reload is loading while the service fetches and stops after success")
@@ -105,7 +128,7 @@ struct WeatherViewModelTests {
         await gate.open()
         await reload.value
         #expect(!viewModel.isLoading)
-        #expect(viewModel.error == .unknown)
+        #expect(viewModel.alertError == .unknown)
     }
 
     @Test("Reload does not call the service again while one is in flight")
@@ -126,11 +149,11 @@ struct WeatherViewModelTests {
     @Test("Dismissing the error clears it")
     func dismissError() {
         let viewModel = WeatherViewModel(service: MockWeatherService(), error: .unknown)
-        #expect(viewModel.error != nil)
+        #expect(viewModel.alertError != nil)
 
         viewModel.dismissError()
 
-        #expect(viewModel.error == nil)
+        #expect(viewModel.alertError == nil)
     }
 }
 
@@ -167,6 +190,8 @@ private struct GatedWeatherService: WeatherService {
         return try result.get()
     }
 }
+
+private struct OtherError: Error {}
 
 private struct ThrowingWeatherService: WeatherService {
     let error: any Error

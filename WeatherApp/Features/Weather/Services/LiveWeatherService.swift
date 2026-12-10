@@ -12,7 +12,7 @@ nonisolated struct LiveWeatherService: WeatherService {
                 try await YumemiWeather.asyncFetchWeather(requestBody)
             }
         } catch is CancellationError {
-            throw CancellationError()
+            throw WeatherServiceError.cancelled
         } catch {
             throw convertToServiceError(error)
         }

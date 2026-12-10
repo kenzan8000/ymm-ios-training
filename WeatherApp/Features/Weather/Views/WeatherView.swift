@@ -33,22 +33,24 @@ struct WeatherView: View {
         .alert(
             alertTitle,
             isPresented: isShowingError,
-            presenting: viewModel.error
+            presenting: viewModel.alertError
         ) { _ in
             Button("Dismiss", role: .cancel) {}
         } message: { error in
-            Text(error.alertMessage)
+            if let message = error.alertMessage {
+                Text(message)
+            }
         }
     }
 
     private var alertTitle: Text {
-        guard let error = viewModel.error else { return Text(verbatim: "") }
-        return Text(error.alertTitle)
+        guard let title = viewModel.alertError?.alertTitle else { return Text(verbatim: "") }
+        return Text(title)
     }
 
     private var isShowingError: Binding<Bool> {
         Binding(
-            get: { viewModel.error != nil },
+            get: { viewModel.alertError != nil },
             set: { isShowing in
                 if !isShowing { viewModel.dismissError() }
             }

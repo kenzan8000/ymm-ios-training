@@ -10,10 +10,14 @@ final class WeatherViewModel {
 
     /// The weather shown on screen.
     private(set) var weather: Weather?
-    /// Why the last reload failed.
-    private(set) var error: WeatherServiceError?
     /// Whether a reload is in flight.
     private(set) var isLoading: Bool
+
+    var alertError: WeatherServiceError? {
+        error == .cancelled ? nil : error
+    }
+
+    private var error: WeatherServiceError?
 
     private let service: any WeatherService
 

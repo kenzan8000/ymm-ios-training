@@ -6,6 +6,8 @@ nonisolated protocol WeatherService: Sendable {
 }
 
 nonisolated enum WeatherServiceError: Error, Equatable {
+    /// The caller cancelled the fetch before it finished.
+    case cancelled
     /// The API rejected the request parameters.
     case invalidParameter
     /// The API failed for a reason it does not describe.
