@@ -8,7 +8,11 @@ nonisolated struct LiveWeatherService: WeatherService {
         let requestBody = try makeRequestBody(area: area, date: date)
         let responseBody: String
         do {
-            responseBody = try YumemiWeather.syncFetchWeather(requestBody)
+            responseBody = try await withCancellation {
+                try await YumemiWeather.asyncFetchWeather(requestBody)
+            }
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
             throw convertToServiceError(error)
         }
