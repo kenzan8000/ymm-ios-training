@@ -32,4 +32,10 @@ nonisolated extension AreaWeather {
         AreaWeather(area: "Sapporo", weather: .sample(.rainy))
     ]
 }
+
+extension AreaWeatherModel {
+    static var samples: [AreaWeatherModel] {
+        AreaWeather.samples.map(AreaWeatherModel.init)
+    }
+}
 #endif
