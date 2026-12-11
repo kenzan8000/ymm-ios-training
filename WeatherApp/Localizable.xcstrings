@@ -71,12 +71,12 @@
         }
       }
     },
-    "The weather service doesn't support this area." : {
+    "The weather service doesn't support this area. Close this screen and choose another area." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "天気サービスはこの地域に対応していません。"
+            "value" : "天気サービスはこの地域に対応していません。この画面を閉じて、別の地域を選んでください。"
           }
         }
       }

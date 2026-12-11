@@ -12,14 +12,14 @@ struct RootView: View {
             .fullScreenCover(item: presentedRoute) { route in
                 coordinator.screen(for: route)
             }
-            .onAppear { coordinator.showWeather() }
+            .onAppear { coordinator.showWeatherList() }
     }
 
     private var presentedRoute: Binding<Route?> {
         Binding(
             get: { coordinator.presentedRoute },
             set: { route in
-                if route == nil { coordinator.closeWeather() }
+                if route == nil { coordinator.closeWeatherList() }
             }
         )
     }

@@ -13,8 +13,7 @@ extension WeatherServiceError {
     var alertMessage: LocalizedStringKey? {
         switch self {
         case .invalidParameter:
-            // TODO: Suggest choosing another area once the list screen exists (session 13).
-            "The weather service doesn't support this area."
+            "The weather service doesn't support this area. Close this screen and choose another area."
         case .cancelled:
             nil
         case .unknown, .unexpectedCondition, .malformedResponse:

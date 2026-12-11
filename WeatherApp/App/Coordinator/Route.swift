@@ -1,5 +1,5 @@
 nonisolated enum Route: Hashable, Identifiable {
-    case weather
+    case weatherList
 
     var id: Self { self }
 }

@@ -17,6 +17,7 @@ struct WeatherListView: View {
             }
             .tint(.primary)
         }
+        .refreshable { await viewModel.load() }
         .overlay { overlay }
         .alert(
             alertTitle,
