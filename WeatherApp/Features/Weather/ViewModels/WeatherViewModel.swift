@@ -16,19 +16,18 @@ final class WeatherViewModel {
 
     private var error: WeatherServiceError?
 
-    private let area: String
+    private let model: AreaWeatherModel
     private let service: any WeatherService
 
     init(
-        area: String,
+        model: AreaWeatherModel,
         service: any WeatherService,
-        weather: Weather? = nil,
         error: WeatherServiceError? = nil,
         isLoading: Bool = false
     ) {
-        self.area = area
+        self.model = model
         self.service = service
-        self.weather = weather
+        self.weather = model.weather
         self.error = error
         self.isLoading = isLoading
     }
@@ -44,7 +43,9 @@ final class WeatherViewModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            weather = try await service.fetchWeather(at: area, date: Date())
+            let weather = try await service.fetchWeather(at: model.area, date: Date())
+            model.weather = weather
+            self.weather = weather
             error = nil
         } catch {
             self.error = (error as? WeatherServiceError) ?? .unknown

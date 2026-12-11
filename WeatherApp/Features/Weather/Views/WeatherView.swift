@@ -62,50 +62,52 @@ struct WeatherView: View {
     }
 }
 
+#if DEBUG
+private extension WeatherViewModel {
+    static func preview(
+        weather: Weather = .sample(),
+        error: WeatherServiceError? = nil,
+        isLoading: Bool = false
+    ) -> WeatherViewModel {
+        WeatherViewModel(
+            model: AreaWeatherModel(area: "Tokyo", weather: weather),
+            service: MockWeatherService(),
+            error: error,
+            isLoading: isLoading
+        )
+    }
+}
+#endif
+
 #Preview("Default") {
-    WeatherView(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService()))
+    WeatherView(viewModel: .preview())
 }
 
 #Preview("Cloudy") {
-    WeatherView(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService(), weather: .sample(.cloudy)))
+    WeatherView(viewModel: .preview(weather: .sample(.cloudy)))
 }
 
 #Preview("Rainy") {
-    WeatherView(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService(), weather: .sample(.rainy)))
+    WeatherView(viewModel: .preview(weather: .sample(.rainy)))
 }
 
 #Preview("Loading") {
-    WeatherView(viewModel: WeatherViewModel(
-        area: "Tokyo",
-        service: MockWeatherService(),
-        weather: .sample(),
-        isLoading: true
-    ))
+    WeatherView(viewModel: .preview(isLoading: true))
 }
 
 #Preview("Unknown error") {
-    WeatherView(viewModel: WeatherViewModel(
-        area: "Tokyo",
-        service: MockWeatherService(),
-        weather: .sample(),
-        error: .unknown
-    ))
+    WeatherView(viewModel: .preview(error: .unknown))
 }
 
 #Preview("Invalid parameter") {
-    WeatherView(viewModel: WeatherViewModel(
-        area: "Tokyo",
-        service: MockWeatherService(),
-        weather: .sample(),
-        error: .invalidParameter
-    ))
+    WeatherView(viewModel: .preview(error: .invalidParameter))
 }
 
 #Preview("Large text") {
-    WeatherView(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService(), weather: .sample()))
+    WeatherView(viewModel: .preview())
         .dynamicTypeSize(.accessibility3)
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
-    WeatherView(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService(), weather: .sample()))
+    WeatherView(viewModel: .preview())
 }

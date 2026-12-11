@@ -34,5 +34,6 @@ struct WeatherScreen: View {
 }
 
 #Preview {
-    WeatherScreen(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService()), onClose: {})
+    let model = AreaWeatherModel(area: "Tokyo", weather: .sample())
+    WeatherScreen(viewModel: WeatherViewModel(model: model, service: MockWeatherService()), onClose: {})
 }

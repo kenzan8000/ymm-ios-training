@@ -51,7 +51,7 @@ final class AppCoordinator {
     }
 
     private func weatherScreen(for areaWeather: AreaWeather) -> some View {
-        let viewModel = WeatherViewModel(area: areaWeather.area, service: service, weather: areaWeather.weather)
+        let viewModel = WeatherViewModel(model: AreaWeatherModel(areaWeather), service: service)
         return WeatherScreen(viewModel: viewModel, onClose: closeWeather)
     }
 }

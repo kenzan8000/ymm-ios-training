@@ -7,48 +7,50 @@ struct WeatherViewModelTests {
     @Test("Reload shows the condition the service returns", arguments: WeatherCondition.allCases)
     func reloadCondition(_ condition: WeatherCondition) async {
         let service = MockWeatherService(result: .success(.sample(condition)))
-        let viewModel = WeatherViewModel(area: "Tokyo", service: service)
+        let viewModel = WeatherViewModel(model: .tokyo(), service: service)
 
         await viewModel.reload()
 
         #expect(viewModel.weather?.condition == condition)
     }
 
-    @Test("Reload fetches the area the view model was created with")
+    @Test("Reload fetches the area of the model")
     func reloadArea() async {
         let areas = RequestedAreas()
-        let viewModel = WeatherViewModel(area: "Osaka", service: RecordingWeatherService(areas: areas))
+        let model = AreaWeatherModel(area: "Osaka", weather: .sample())
+        let viewModel = WeatherViewModel(model: model, service: RecordingWeatherService(areas: areas))
 
         await viewModel.reload()
 
         #expect(await areas.values == ["Osaka"])
     }
 
-    @Test("Reload if empty fetches when there is no weather")
-    func reloadIfEmptyWithoutWeather() async {
-        let areas = RequestedAreas()
-        let viewModel = WeatherViewModel(area: "Osaka", service: RecordingWeatherService(areas: areas))
-
-        await viewModel.reloadIfEmpty()
-
-        #expect(await areas.values == ["Osaka"])
-        #expect(viewModel.weather == .sample())
-    }
-
-    @Test("Reload if empty does not fetch when the weather is already shown")
+    @Test("Reload if empty does not fetch when the model already has a forecast")
     func reloadIfEmptyWithWeather() async {
         let areas = RequestedAreas()
         let weather = Weather.sample(.rainy)
-        let viewModel = WeatherViewModel(
-            area: "Osaka",
-            service: RecordingWeatherService(areas: areas),
-            weather: weather
-        )
+        let model = AreaWeatherModel(area: "Osaka", weather: weather)
+        let viewModel = WeatherViewModel(model: model, service: RecordingWeatherService(areas: areas))
 
         await viewModel.reloadIfEmpty()
 
         #expect(await areas.values.isEmpty)
         #expect(viewModel.weather == weather)
+    }
+
+    @Test("Reload updates the model the view model was given")
+    func reloadUpdatesModel() async {
+        let rainy = Weather.sample(.rainy)
+        let model = AreaWeatherModel(area: "Tokyo", weather: .sample(.sunny))
+        let viewModel = WeatherViewModel(
+            model: model,
+            service: MockWeatherService(result: .success(rainy))
+        )
+
+        await viewModel.reload()
+
+        #expect(model.weather == rainy)
+        #expect(viewModel.weather == rainy)
     }
 
     @Test("Reload applies the minimum and maximum temperatures")
@@ -58,7 +60,10 @@ struct WeatherViewModelTests {
             minTemperature: Measurement(value: 3, unit: .celsius),
             maxTemperature: Measurement(value: 18, unit: .celsius)
         )
-        let viewModel = WeatherViewModel(area: "Tokyo", service: MockWeatherService(result: .success(weather)))
+        let viewModel = WeatherViewModel(
+            model: .tokyo(),
+            service: MockWeatherService(result: .success(weather))
+        )
 
         await viewModel.reload()
 
@@ -76,7 +81,7 @@ struct WeatherViewModelTests {
         ]
     )
     func reloadServiceError(_ error: WeatherServiceError) async {
-        let viewModel = WeatherViewModel(area: "Tokyo", service: MockWeatherService(result: .failure(error)))
+        let viewModel = WeatherViewModel(model: .tokyo(), service: MockWeatherService(result: .failure(error)))
 
         await viewModel.reload()
 
@@ -85,7 +90,7 @@ struct WeatherViewModelTests {
 
     @Test("Reload shows the unknown error when the service throws another error")
     func reloadOtherError() async {
-        let viewModel = WeatherViewModel(area: "Tokyo", service: ThrowingWeatherService(error: OtherError()))
+        let viewModel = WeatherViewModel(model: .tokyo(), service: ThrowingWeatherService(error: OtherError()))
 
         await viewModel.reload()
 
@@ -96,9 +101,8 @@ struct WeatherViewModelTests {
     func cancelledReloadChangesNothing() async {
         let weather = Weather.sample(.rainy)
         let viewModel = WeatherViewModel(
-            area: "Tokyo",
-            service: MockWeatherService(result: .failure(.cancelled)),
-            weather: weather
+            model: AreaWeatherModel(area: "Tokyo", weather: weather),
+            service: MockWeatherService(result: .failure(.cancelled))
         )
 
         await viewModel.reload()
@@ -109,7 +113,7 @@ struct WeatherViewModelTests {
 
     @Test("A cancelled reload stops loading")
     func cancelledReloadStopsLoading() async {
-        let viewModel = WeatherViewModel(area: "Tokyo", service: MockWeatherService(result: .failure(.cancelled)))
+        let viewModel = WeatherViewModel(model: .tokyo(), service: MockWeatherService(result: .failure(.cancelled)))
 
         await viewModel.reload()
 
@@ -119,8 +123,10 @@ struct WeatherViewModelTests {
     @Test("A failed reload keeps the weather already shown")
     func failedReloadKeepsWeather() async {
         let weather = Weather.sample(.rainy)
-        let service = MockWeatherService(result: .failure(.unknown))
-        let viewModel = WeatherViewModel(area: "Tokyo", service: service, weather: weather)
+        let viewModel = WeatherViewModel(
+            model: AreaWeatherModel(area: "Tokyo", weather: weather),
+            service: MockWeatherService(result: .failure(.unknown))
+        )
         #expect(viewModel.weather == weather)
 
         await viewModel.reload()
@@ -130,7 +136,7 @@ struct WeatherViewModelTests {
 
     @Test("A successful reload clears the error")
     func reloadClearsError() async {
-        let viewModel = WeatherViewModel(area: "Tokyo", service: MockWeatherService(), error: .unknown)
+        let viewModel = WeatherViewModel(model: .tokyo(), service: MockWeatherService(), error: .unknown)
         #expect(viewModel.alertError != nil)
 
         await viewModel.reload()
@@ -142,7 +148,7 @@ struct WeatherViewModelTests {
     func loadingAroundSuccess() async {
         let gate = FetchGate()
         let service = GatedWeatherService(gate: gate, result: .success(.sample()))
-        let viewModel = WeatherViewModel(area: "Tokyo", service: service)
+        let viewModel = WeatherViewModel(model: .tokyo(), service: service)
         #expect(!viewModel.isLoading)
 
         let reload = Task { await viewModel.reload() }
@@ -159,7 +165,7 @@ struct WeatherViewModelTests {
     func loadingAroundFailure() async {
         let gate = FetchGate()
         let service = GatedWeatherService(gate: gate, result: .failure(.unknown))
-        let viewModel = WeatherViewModel(area: "Tokyo", service: service)
+        let viewModel = WeatherViewModel(model: .tokyo(), service: service)
 
         let reload = Task { await viewModel.reload() }
         await gate.waitUntilEntered()
@@ -175,7 +181,7 @@ struct WeatherViewModelTests {
     func reloadWhileLoading() async {
         let gate = FetchGate()
         let service = GatedWeatherService(gate: gate, result: .success(.sample()))
-        let viewModel = WeatherViewModel(area: "Tokyo", service: service)
+        let viewModel = WeatherViewModel(model: .tokyo(), service: service)
 
         let first = Task { await viewModel.reload() }
         await gate.waitUntilEntered()
@@ -191,7 +197,7 @@ struct WeatherViewModelTests {
     func releasedAfterCancel() async {
         weak var weakViewModel: WeatherViewModel?
         do {
-            let viewModel = WeatherViewModel(area: "Tokyo", service: WaitingWeatherService())
+            let viewModel = WeatherViewModel(model: .tokyo(), service: WaitingWeatherService())
             weakViewModel = viewModel
             let reload = Task { await viewModel.reload() }
             while !viewModel.isLoading { await Task.yield() }
@@ -205,12 +211,18 @@ struct WeatherViewModelTests {
 
     @Test("Dismissing the error clears it")
     func dismissError() {
-        let viewModel = WeatherViewModel(area: "Tokyo", service: MockWeatherService(), error: .unknown)
+        let viewModel = WeatherViewModel(model: .tokyo(), service: MockWeatherService(), error: .unknown)
         #expect(viewModel.alertError != nil)
 
         viewModel.dismissError()
 
         #expect(viewModel.alertError == nil)
+    }
+}
+
+private extension AreaWeatherModel {
+    static func tokyo(_ weather: Weather = .sample()) -> AreaWeatherModel {
+        AreaWeatherModel(area: "Tokyo", weather: weather)
     }
 }
 
