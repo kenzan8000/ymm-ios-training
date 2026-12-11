@@ -1,9 +1,12 @@
 import SwiftUI
 
-/// The weather list: a row for each area, a progress indicator during the first load, and an empty state with Reload.
+/// The weather list: a row for each area, a progress indicator while loading, and an empty state with Reload.
 struct WeatherListView: View {
     private let viewModel: WeatherListViewModel
     private let onSelect: (AreaWeatherModel) -> Void
+    private let stepSpacing = StepSpacing()
+    private let cornerRadius = CornerRadius()
+    @State private var isPullRefreshing = false
 
     init(viewModel: WeatherListViewModel, onSelect: @escaping (AreaWeatherModel) -> Void = { _ in }) {
         self.viewModel = viewModel
@@ -17,7 +20,11 @@ struct WeatherListView: View {
             }
             .tint(.primary)
         }
-        .refreshable { await viewModel.load() }
+        .refreshable {
+            isPullRefreshing = true
+            defer { isPullRefreshing = false }
+            await viewModel.load()
+        }
         .overlay { overlay }
         .alert(
             alertTitle,
@@ -47,6 +54,11 @@ struct WeatherListView: View {
                     Button("Reload") { Task { await viewModel.load() } }
                 }
             }
+        } else if viewModel.phase == .loading, !isPullRefreshing {
+            ProgressView()
+                .controlSize(.large)
+                .padding(stepSpacing.medium)
+                .background(.regularMaterial, in: .rect(cornerRadius: cornerRadius.medium))
         }
     }
 
@@ -71,6 +83,14 @@ struct WeatherListView: View {
 
 #Preview("Loading") {
     WeatherListView(viewModel: WeatherListViewModel(service: MockWeatherService(), phase: .loading))
+}
+
+#Preview("Reloading") {
+    WeatherListView(viewModel: WeatherListViewModel(
+        service: MockWeatherService(),
+        rows: AreaWeatherModel.samples,
+        phase: .loading
+    ))
 }
 
 #Preview("Empty") {
