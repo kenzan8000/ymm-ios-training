@@ -4,10 +4,16 @@ import Observation
 @MainActor
 @Observable
 final class WeatherListViewModel {
+    /// Where the list is in loading. A load that fails or is cancelled still ends in `loaded`.
+    enum Phase {
+        case idle
+        case loading
+        case loaded
+    }
+
     /// The weather of each area, in the order the service returns it.
     private(set) var rows: [AreaWeather]
-    /// Whether a load is in flight.
-    private(set) var isLoading: Bool
+    private(set) var phase: Phase
 
     var alertError: WeatherServiceError? {
         error == .cancelled ? nil : error
@@ -21,18 +27,21 @@ final class WeatherListViewModel {
         service: any WeatherService,
         rows: [AreaWeather] = [],
         error: WeatherServiceError? = nil,
-        isLoading: Bool = false
+        phase: Phase = .idle
     ) {
         self.service = service
         self.rows = rows
         self.error = error
-        self.isLoading = isLoading
+        self.phase = phase
     }
 
     func load() async {
-        guard !isLoading else { return }
-        isLoading = true
-        defer { isLoading = false }
+        switch phase {
+        case .loading: return
+        case .idle, .loaded: break
+        }
+        phase = .loading
+        defer { phase = .loaded }
         do {
             rows = try await service.fetchWeatherList(date: Date())
             error = nil

@@ -14,6 +14,16 @@ struct WeatherListViewModelTests {
         #expect(viewModel.rows == rows)
     }
 
+    @Test("A failed load ends loaded")
+    func failedLoadEndsLoaded() async {
+        let viewModel = WeatherListViewModel(service: MockWeatherService(listResult: .failure(.unknown)))
+        #expect(viewModel.phase == .idle)
+
+        await viewModel.load()
+
+        #expect(viewModel.phase == .loaded)
+    }
+
     @Test(
         "Load shows the error the service throws",
         arguments: [
@@ -59,7 +69,7 @@ struct WeatherListViewModelTests {
 
         #expect(viewModel.alertError == nil)
         #expect(viewModel.rows == AreaWeather.samples)
-        #expect(!viewModel.isLoading)
+        #expect(viewModel.phase == .loaded)
     }
 
     @Test("A successful load clears the error")
@@ -72,19 +82,19 @@ struct WeatherListViewModelTests {
         #expect(viewModel.alertError == nil)
     }
 
-    @Test("Load is loading while the service fetches and stops after success")
+    @Test("Load is in the loading phase while the service fetches and ends loaded after success")
     func loadingAroundSuccess() async {
         let gate = FetchGate()
         let viewModel = WeatherListViewModel(service: GatedListService(gate: gate, rows: AreaWeather.samples))
-        #expect(!viewModel.isLoading)
+        #expect(viewModel.phase == .idle)
 
         let load = Task { await viewModel.load() }
         await gate.waitUntilEntered()
-        #expect(viewModel.isLoading)
+        #expect(viewModel.phase == .loading)
 
         await gate.open()
         await load.value
-        #expect(!viewModel.isLoading)
+        #expect(viewModel.phase == .loaded)
         #expect(viewModel.rows == AreaWeather.samples)
     }
 
@@ -110,7 +120,7 @@ struct WeatherListViewModelTests {
             let viewModel = WeatherListViewModel(service: WaitingListService())
             weakViewModel = viewModel
             let load = Task { await viewModel.load() }
-            while !viewModel.isLoading { await Task.yield() }
+            while viewModel.phase != .loading { await Task.yield() }
 
             load.cancel()
             await load.value

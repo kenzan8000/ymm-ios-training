@@ -31,12 +31,32 @@
         }
       }
     },
+    "No Weather" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天気がありません"
+          }
+        }
+      }
+    },
     "Reload" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "再読み込み"
+          }
+        }
+      }
+    },
+    "Reload to try getting the forecasts again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再読み込みして、もう一度天気予報を取得してください。"
           }
         }
       }
