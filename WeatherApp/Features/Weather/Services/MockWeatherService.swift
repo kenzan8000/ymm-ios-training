@@ -3,9 +3,14 @@ import Foundation
 
 nonisolated struct MockWeatherService: WeatherService {
     var result: Result<Weather, WeatherServiceError> = .success(.sample())
+    var listResult: Result<[AreaWeather], WeatherServiceError> = .success(AreaWeather.samples)
 
     func fetchWeather(at area: String, date: Date) async throws -> Weather {
         try result.get()
+    }
+
+    func fetchWeatherList(date: Date) async throws -> [AreaWeather] {
+        try listResult.get()
     }
 }
 
@@ -18,5 +23,13 @@ nonisolated extension Weather {
             maxTemperature: Measurement(value: 25, unit: .celsius)
         )
     }
+}
+
+nonisolated extension AreaWeather {
+    static let samples = [
+        AreaWeather(area: "Tokyo", weather: .sample(.sunny)),
+        AreaWeather(area: "Osaka", weather: .sample(.cloudy)),
+        AreaWeather(area: "Sapporo", weather: .sample(.rainy))
+    ]
 }
 #endif

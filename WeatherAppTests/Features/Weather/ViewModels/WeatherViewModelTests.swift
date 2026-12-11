@@ -205,6 +205,10 @@ private struct GatedWeatherService: WeatherService {
         await gate.enter()
         return try result.get()
     }
+
+    func fetchWeatherList(date: Date) async throws -> [AreaWeather] {
+        []
+    }
 }
 
 /// Waits until its task is cancelled, then throws `.cancelled` like `LiveWeatherService`.
@@ -223,6 +227,10 @@ private struct WaitingWeatherService: WeatherService {
         }
         return .sample()
     }
+
+    func fetchWeatherList(date: Date) async throws -> [AreaWeather] {
+        []
+    }
 }
 
 private struct OtherError: Error {}
@@ -231,6 +239,10 @@ private struct ThrowingWeatherService: WeatherService {
     let error: any Error
 
     func fetchWeather(at area: String, date: Date) async throws -> Weather {
+        throw error
+    }
+
+    func fetchWeatherList(date: Date) async throws -> [AreaWeather] {
         throw error
     }
 }
