@@ -3,7 +3,7 @@ import Testing
 @testable import WeatherApp
 
 @MainActor
-struct ForegroundReloadTests {
+struct AppForegroundReloadTests {
     @Test("Becoming active on a cold launch does not reload")
     func activeOnLaunch() {
         let reloadCount = reloadCount(after: [.active])
@@ -47,11 +47,48 @@ struct ForegroundReloadTests {
     }
 
     private func reloadCount(after phases: [ScenePhase]) -> Int {
-        var foregroundReload = ForegroundReload()
+        var foregroundReload = AppForegroundReload()
         var reloadCount = 0
         for phase in phases {
             foregroundReload.handle(phase) { reloadCount += 1 }
         }
+        return reloadCount
+    }
+}
+
+@MainActor
+struct ListForegroundReloadTests {
+    @Test("A return from the background reloads when the weather screen is closed")
+    func reloadsWhenWeatherIsClosed() {
+        let reloadCount = reloadCount(isWeatherScreenOpen: false)
+
+        #expect(reloadCount == 1)
+    }
+
+    @Test("A return from the background does not reload when the weather screen is open")
+    func skipsWhenWeatherIsOpen() {
+        let reloadCount = reloadCount(isWeatherScreenOpen: true)
+
+        #expect(reloadCount == 0)
+    }
+
+    @Test("The weather screen is read when the app becomes active")
+    func readsWeatherScreenWhenActive() {
+        var isWeatherScreenOpen = false
+        var foregroundReload = ListForegroundReload { isWeatherScreenOpen }
+        var reloadCount = 0
+        foregroundReload.handle(.background) { reloadCount += 1 }
+        isWeatherScreenOpen = true
+        foregroundReload.handle(.active) { reloadCount += 1 }
+
+        #expect(reloadCount == 0)
+    }
+
+    private func reloadCount(isWeatherScreenOpen: Bool) -> Int {
+        var foregroundReload = ListForegroundReload { isWeatherScreenOpen }
+        var reloadCount = 0
+        foregroundReload.handle(.background) { reloadCount += 1 }
+        foregroundReload.handle(.active) { reloadCount += 1 }
         return reloadCount
     }
 }

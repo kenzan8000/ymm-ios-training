@@ -43,7 +43,11 @@ final class AppCoordinator {
     func screen(for route: Route) -> some View {
         switch route {
         case .weatherList:
-            WeatherListScreen(viewModel: WeatherListViewModel(service: service), onSelect: openWeather)
+            WeatherListScreen(
+                viewModel: WeatherListViewModel(service: service),
+                foregroundReload: ListForegroundReload(isWeatherScreenOpen: { self.selectedWeather != nil }),
+                onSelect: openWeather
+            )
                 .fullScreenCover(item: selectedWeatherBinding) { model in
                     self.weatherScreen(for: model)
                 }

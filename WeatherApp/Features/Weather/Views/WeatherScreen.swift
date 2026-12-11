@@ -3,7 +3,7 @@ import SwiftUI
 struct WeatherScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: WeatherViewModel
-    @State private var foregroundReload = ForegroundReload()
+    @State private var foregroundReload: any ForegroundReload = AppForegroundReload()
     @State private var reloadID = 0
     private let onClose: () -> Void
 
