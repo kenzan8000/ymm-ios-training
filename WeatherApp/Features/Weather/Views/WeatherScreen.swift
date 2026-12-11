@@ -15,7 +15,11 @@ struct WeatherScreen: View {
     var body: some View {
         WeatherView(viewModel: viewModel, onClose: onClose, onReload: reload)
             .task(id: reloadID) {
-                await viewModel.reload()
+                if reloadID == 0 {
+                    await viewModel.reloadIfEmpty()
+                } else {
+                    await viewModel.reload()
+                }
             }
             .onChange(of: scenePhase) { _, phase in
                 foregroundReload.handle(phase) {
@@ -30,5 +34,5 @@ struct WeatherScreen: View {
 }
 
 #Preview {
-    WeatherScreen(viewModel: WeatherViewModel(service: MockWeatherService()), onClose: {})
+    WeatherScreen(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService()), onClose: {})
 }

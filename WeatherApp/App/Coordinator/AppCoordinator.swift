@@ -24,7 +24,7 @@ final class AppCoordinator {
     func screen(for route: Route) -> some View {
         switch route {
         case .weather:
-            WeatherScreen(viewModel: WeatherViewModel(service: service), onClose: closeWeather)
+            WeatherScreen(viewModel: WeatherViewModel(area: "Tokyo", service: service), onClose: closeWeather)
         }
     }
 }

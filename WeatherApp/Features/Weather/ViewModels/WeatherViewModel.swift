@@ -5,9 +5,6 @@ import Observation
 @MainActor
 @Observable
 final class WeatherViewModel {
-    // TODO: Replace with the selected area once the list screen exists (session 13).
-    private static let area = "Tokyo"
-
     /// The weather shown on screen.
     private(set) var weather: Weather?
     /// Whether a reload is in flight.
@@ -19,18 +16,27 @@ final class WeatherViewModel {
 
     private var error: WeatherServiceError?
 
+    private let area: String
     private let service: any WeatherService
 
     init(
+        area: String,
         service: any WeatherService,
         weather: Weather? = nil,
         error: WeatherServiceError? = nil,
         isLoading: Bool = false
     ) {
+        self.area = area
         self.service = service
         self.weather = weather
         self.error = error
         self.isLoading = isLoading
+    }
+
+    /// Reloads only when there is no weather yet, so a screen opened with a forecast does not refetch it.
+    func reloadIfEmpty() async {
+        guard weather == nil else { return }
+        await reload()
     }
 
     func reload() async {
@@ -38,7 +44,7 @@ final class WeatherViewModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            weather = try await service.fetchWeather(at: Self.area, date: Date())
+            weather = try await service.fetchWeather(at: area, date: Date())
             error = nil
         } catch {
             self.error = (error as? WeatherServiceError) ?? .unknown

@@ -63,27 +63,38 @@ struct WeatherView: View {
 }
 
 #Preview("Default") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService()))
+    WeatherView(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService()))
 }
 
 #Preview("Cloudy") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample(.cloudy)))
+    WeatherView(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService(), weather: .sample(.cloudy)))
 }
 
 #Preview("Rainy") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample(.rainy)))
+    WeatherView(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService(), weather: .sample(.rainy)))
 }
 
 #Preview("Loading") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample(), isLoading: true))
+    WeatherView(viewModel: WeatherViewModel(
+        area: "Tokyo",
+        service: MockWeatherService(),
+        weather: .sample(),
+        isLoading: true
+    ))
 }
 
 #Preview("Unknown error") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample(), error: .unknown))
+    WeatherView(viewModel: WeatherViewModel(
+        area: "Tokyo",
+        service: MockWeatherService(),
+        weather: .sample(),
+        error: .unknown
+    ))
 }
 
 #Preview("Invalid parameter") {
     WeatherView(viewModel: WeatherViewModel(
+        area: "Tokyo",
         service: MockWeatherService(),
         weather: .sample(),
         error: .invalidParameter
@@ -91,10 +102,10 @@ struct WeatherView: View {
 }
 
 #Preview("Large text") {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample()))
+    WeatherView(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService(), weather: .sample()))
         .dynamicTypeSize(.accessibility3)
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
-    WeatherView(viewModel: WeatherViewModel(service: MockWeatherService(), weather: .sample()))
+    WeatherView(viewModel: WeatherViewModel(area: "Tokyo", service: MockWeatherService(), weather: .sample()))
 }
