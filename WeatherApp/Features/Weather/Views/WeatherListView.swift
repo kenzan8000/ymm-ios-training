@@ -3,9 +3,9 @@ import SwiftUI
 /// The weather list: a row for each area, a progress indicator during the first load, and an empty state with Reload.
 struct WeatherListView: View {
     private let viewModel: WeatherListViewModel
-    private let onSelect: (AreaWeather) -> Void
+    private let onSelect: (AreaWeatherModel) -> Void
 
-    init(viewModel: WeatherListViewModel, onSelect: @escaping (AreaWeather) -> Void = { _ in }) {
+    init(viewModel: WeatherListViewModel, onSelect: @escaping (AreaWeatherModel) -> Void = { _ in }) {
         self.viewModel = viewModel
         self.onSelect = onSelect
     }
@@ -13,7 +13,7 @@ struct WeatherListView: View {
     var body: some View {
         List(viewModel.rows) { row in
             Button { onSelect(row) } label: {
-                WeatherListRow(areaWeather: row)
+                WeatherListRow(model: row)
             }
             .tint(.primary)
         }
@@ -66,7 +66,7 @@ struct WeatherListView: View {
 }
 
 #Preview("Rows") {
-    WeatherListView(viewModel: WeatherListViewModel(service: MockWeatherService(), rows: AreaWeather.samples))
+    WeatherListView(viewModel: WeatherListViewModel(service: MockWeatherService(), rows: AreaWeatherModel.samples))
 }
 
 #Preview("Loading") {
@@ -80,7 +80,7 @@ struct WeatherListView: View {
 #Preview("Unknown error") {
     WeatherListView(viewModel: WeatherListViewModel(
         service: MockWeatherService(),
-        rows: AreaWeather.samples,
+        rows: AreaWeatherModel.samples,
         error: .unknown,
         phase: .loaded
     ))
@@ -89,13 +89,13 @@ struct WeatherListView: View {
 #Preview("Invalid parameter") {
     WeatherListView(viewModel: WeatherListViewModel(
         service: MockWeatherService(),
-        rows: AreaWeather.samples,
+        rows: AreaWeatherModel.samples,
         error: .invalidParameter,
         phase: .loaded
     ))
 }
 
 #Preview("Large text") {
-    WeatherListView(viewModel: WeatherListViewModel(service: MockWeatherService(), rows: AreaWeather.samples))
+    WeatherListView(viewModel: WeatherListViewModel(service: MockWeatherService(), rows: AreaWeatherModel.samples))
         .dynamicTypeSize(.accessibility3)
 }

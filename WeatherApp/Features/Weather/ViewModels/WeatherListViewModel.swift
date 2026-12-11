@@ -12,7 +12,7 @@ final class WeatherListViewModel {
     }
 
     /// The weather of each area, in the order the service returns it.
-    private(set) var rows: [AreaWeather]
+    private(set) var rows: [AreaWeatherModel]
     private(set) var phase: Phase
 
     var alertError: WeatherServiceError? {
@@ -25,7 +25,7 @@ final class WeatherListViewModel {
 
     init(
         service: any WeatherService,
-        rows: [AreaWeather] = [],
+        rows: [AreaWeatherModel] = [],
         error: WeatherServiceError? = nil,
         phase: Phase = .idle
     ) {
@@ -43,7 +43,8 @@ final class WeatherListViewModel {
         phase = .loading
         defer { phase = .loaded }
         do {
-            rows = try await service.fetchWeatherList(date: Date())
+            let areaWeathers = try await service.fetchWeatherList(date: Date())
+            rows = areaWeathers.map(updatedModel(for:))
             error = nil
         } catch {
             self.error = (error as? WeatherServiceError) ?? .unknown
@@ -52,5 +53,13 @@ final class WeatherListViewModel {
 
     func dismissError() {
         error = nil
+    }
+
+    private func updatedModel(for areaWeather: AreaWeather) -> AreaWeatherModel {
+        guard let model = rows.first(where: { $0.area == areaWeather.area }) else {
+            return AreaWeatherModel(areaWeather)
+        }
+        model.weather = areaWeather.weather
+        return model
     }
 }

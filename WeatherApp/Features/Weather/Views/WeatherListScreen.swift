@@ -2,9 +2,9 @@ import SwiftUI
 
 struct WeatherListScreen: View {
     @State private var viewModel: WeatherListViewModel
-    private let onSelect: (AreaWeather) -> Void
+    private let onSelect: (AreaWeatherModel) -> Void
 
-    init(viewModel: WeatherListViewModel, onSelect: @escaping (AreaWeather) -> Void) {
+    init(viewModel: WeatherListViewModel, onSelect: @escaping (AreaWeatherModel) -> Void) {
         _viewModel = State(initialValue: viewModel)
         self.onSelect = onSelect
     }

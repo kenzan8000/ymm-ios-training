@@ -5,15 +5,15 @@ import SwiftUI
 @Observable
 final class AppCoordinator {
     private(set) var presentedRoute: Route?
-    private(set) var selectedWeather: AreaWeather?
+    private(set) var selectedWeather: AreaWeatherModel?
 
     private let service: any WeatherService
 
-    private var selectedWeatherBinding: Binding<AreaWeather?> {
+    private var selectedWeatherBinding: Binding<AreaWeatherModel?> {
         Binding(
             get: { self.selectedWeather },
-            set: { areaWeather in
-                if areaWeather == nil { self.closeWeather() }
+            set: { model in
+                if model == nil { self.closeWeather() }
             }
         )
     }
@@ -31,8 +31,8 @@ final class AppCoordinator {
         selectedWeather = nil
     }
 
-    func openWeather(_ areaWeather: AreaWeather) {
-        selectedWeather = areaWeather
+    func openWeather(_ model: AreaWeatherModel) {
+        selectedWeather = model
     }
 
     func closeWeather() {
@@ -44,14 +44,13 @@ final class AppCoordinator {
         switch route {
         case .weatherList:
             WeatherListScreen(viewModel: WeatherListViewModel(service: service), onSelect: openWeather)
-                .fullScreenCover(item: selectedWeatherBinding) { areaWeather in
-                    self.weatherScreen(for: areaWeather)
+                .fullScreenCover(item: selectedWeatherBinding) { model in
+                    self.weatherScreen(for: model)
                 }
         }
     }
 
-    private func weatherScreen(for areaWeather: AreaWeather) -> some View {
-        let viewModel = WeatherViewModel(model: AreaWeatherModel(areaWeather), service: service)
-        return WeatherScreen(viewModel: viewModel, onClose: closeWeather)
+    private func weatherScreen(for model: AreaWeatherModel) -> some View {
+        WeatherScreen(viewModel: WeatherViewModel(model: model, service: service), onClose: closeWeather)
     }
 }

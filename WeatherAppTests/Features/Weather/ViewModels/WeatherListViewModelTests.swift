@@ -11,7 +11,8 @@ struct WeatherListViewModelTests {
 
         await viewModel.load()
 
-        #expect(viewModel.rows == rows)
+        #expect(viewModel.rows.map(\.area) == rows.map(\.area))
+        #expect(viewModel.rows.map(\.weather) == rows.map(\.weather))
     }
 
     @Test("A failed load ends loaded")
@@ -22,6 +23,27 @@ struct WeatherListViewModelTests {
         await viewModel.load()
 
         #expect(viewModel.phase == .loaded)
+    }
+
+    @Test("A second load updates the same models")
+    func loadKeepsModels() async {
+        let first = AreaWeather.samples
+        let second = [
+            AreaWeather(area: "Tokyo", weather: .sample(.rainy)),
+            AreaWeather(area: "Osaka", weather: .sample(.sunny)),
+            AreaWeather(area: "Sapporo", weather: .sample(.cloudy))
+        ]
+        let service = SequencedListService(results: ListResults([.success(first), .success(second)]))
+        let viewModel = WeatherListViewModel(service: service)
+        await viewModel.load()
+        let tokyo = viewModel.rows[0]
+        #expect(tokyo.weather == first[0].weather)
+
+        await viewModel.load()
+
+        #expect(viewModel.rows[0] === tokyo)
+        #expect(tokyo.weather == .sample(.rainy))
+        #expect(viewModel.rows.map(\.area) == second.map(\.area))
     }
 
     @Test(
@@ -53,22 +75,25 @@ struct WeatherListViewModelTests {
     @Test("A failed load keeps the rows already shown")
     func failedLoadKeepsRows() async {
         let service = MockWeatherService(listResult: .failure(.unknown))
-        let viewModel = WeatherListViewModel(service: service, rows: AreaWeather.samples)
+        let rows = AreaWeatherModel.samples
+        let viewModel = WeatherListViewModel(service: service, rows: rows)
 
         await viewModel.load()
 
-        #expect(viewModel.rows == AreaWeather.samples)
+        #expect(viewModel.rows.map(\.area) == rows.map(\.area))
+        #expect(viewModel.rows.map(\.weather) == rows.map(\.weather))
     }
 
     @Test("A cancelled load shows no error and keeps the rows already shown")
     func cancelledLoadChangesNothing() async {
         let service = MockWeatherService(listResult: .failure(.cancelled))
-        let viewModel = WeatherListViewModel(service: service, rows: AreaWeather.samples)
+        let rows = AreaWeatherModel.samples
+        let viewModel = WeatherListViewModel(service: service, rows: rows)
 
         await viewModel.load()
 
         #expect(viewModel.alertError == nil)
-        #expect(viewModel.rows == AreaWeather.samples)
+        #expect(viewModel.rows.map(\.weather) == rows.map(\.weather))
         #expect(viewModel.phase == .loaded)
     }
 
@@ -95,7 +120,8 @@ struct WeatherListViewModelTests {
         await gate.open()
         await load.value
         #expect(viewModel.phase == .loaded)
-        #expect(viewModel.rows == AreaWeather.samples)
+        #expect(viewModel.rows.map(\.area) == AreaWeather.samples.map(\.area))
+        #expect(viewModel.rows.map(\.weather) == AreaWeather.samples.map(\.weather))
     }
 
     @Test("Load does not call the service again while one is in flight")
@@ -137,6 +163,30 @@ struct WeatherListViewModelTests {
         viewModel.dismissError()
 
         #expect(viewModel.alertError == nil)
+    }
+}
+
+private struct SequencedListService: WeatherService {
+    let results: ListResults
+
+    func fetchWeather(at area: String, date: Date) async throws -> Weather {
+        .sample()
+    }
+
+    func fetchWeatherList(date: Date) async throws -> [AreaWeather] {
+        try await results.next()
+    }
+}
+
+private actor ListResults {
+    private var results: [Result<[AreaWeather], WeatherServiceError>]
+
+    init(_ results: [Result<[AreaWeather], WeatherServiceError>]) {
+        self.results = results
+    }
+
+    func next() throws -> [AreaWeather] {
+        try results.removeFirst().get()
     }
 }
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// One area of the weather list: the condition icon, the area name, and the minimum and maximum temperatures.
 struct WeatherListRow: View {
-    let areaWeather: AreaWeather
+    let model: AreaWeatherModel
 
     private let stepSpacing = StepSpacing()
     private let iconSize = IconSize()
@@ -25,42 +25,42 @@ struct WeatherListRow: View {
 
     private var iconAndName: some View {
         HStack(spacing: stepSpacing.medium) {
-            Image(areaWeather.weather.condition.image)
+            Image(model.weather.condition.image)
                 .resizable()
                 .scaledToFit()
-                .foregroundStyle(areaWeather.weather.condition.tint)
+                .foregroundStyle(model.weather.condition.tint)
                 .frame(width: iconSize.medium, height: iconSize.medium)
-            Text(areaWeather.area)
+            Text(model.area)
         }
     }
 
     private var temperatures: some View {
         HStack(spacing: stepSpacing.medium) {
-            Text(areaWeather.weather.minTemperatureText)
+            Text(model.weather.minTemperatureText)
                 .foregroundStyle(.blue)
-            Text(areaWeather.weather.maxTemperatureText)
+            Text(model.weather.maxTemperatureText)
                 .foregroundStyle(.red)
         }
     }
 }
 
 #Preview("Sunny") {
-    WeatherListRow(areaWeather: AreaWeather(area: "Tokyo", weather: .sample(.sunny)))
+    WeatherListRow(model: AreaWeatherModel(area: "Tokyo", weather: .sample(.sunny)))
         .padding()
 }
 
 #Preview("Cloudy") {
-    WeatherListRow(areaWeather: AreaWeather(area: "Osaka", weather: .sample(.cloudy)))
+    WeatherListRow(model: AreaWeatherModel(area: "Osaka", weather: .sample(.cloudy)))
         .padding()
 }
 
 #Preview("Rainy") {
-    WeatherListRow(areaWeather: AreaWeather(area: "Sapporo", weather: .sample(.rainy)))
+    WeatherListRow(model: AreaWeatherModel(area: "Sapporo", weather: .sample(.rainy)))
         .padding()
 }
 
 #Preview("Large text") {
-    WeatherListRow(areaWeather: AreaWeather(area: "Kagoshima", weather: .sample()))
+    WeatherListRow(model: AreaWeatherModel(area: "Kagoshima", weather: .sample()))
         .padding()
         .dynamicTypeSize(.accessibility3)
 }
