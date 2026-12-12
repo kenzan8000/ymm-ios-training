@@ -53,10 +53,7 @@ final class AppCoordinator {
     @ViewBuilder
     func detailScreen(for detail: WeatherDetail) -> some View {
         if let model = listViewModel.rows.first(where: { $0.area == detail.area }) {
-            WeatherScreen(
-                viewModel: WeatherViewModel(model: model, service: service),
-                onClose: closeWeather
-            )
+            WeatherScreen(viewModel: WeatherViewModel(model: model, service: service))
         }
     }
 }

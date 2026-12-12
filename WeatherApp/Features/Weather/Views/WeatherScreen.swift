@@ -5,15 +5,13 @@ struct WeatherScreen: View {
     @State private var viewModel: WeatherViewModel
     @State private var foregroundReload: any ForegroundReload = AppForegroundReload()
     @State private var reloadID = 0
-    private let onClose: () -> Void
 
-    init(viewModel: WeatherViewModel, onClose: @escaping () -> Void) {
+    init(viewModel: WeatherViewModel) {
         _viewModel = State(initialValue: viewModel)
-        self.onClose = onClose
     }
 
     var body: some View {
-        WeatherView(viewModel: viewModel, onClose: onClose, onReload: reload)
+        WeatherView(viewModel: viewModel, onReload: reload)
             .navigationTitle(viewModel.area)
             .navigationBarTitleDisplayMode(.inline)
             .task(id: reloadID) {
@@ -40,10 +38,7 @@ struct WeatherScreen: View {
         Color.clear
             .navigationDestination(for: WeatherDetail.self) { detail in
                 let model = AreaWeatherModel(area: detail.area, weather: .sample())
-                WeatherScreen(
-                    viewModel: WeatherViewModel(model: model, service: MockWeatherService()),
-                    onClose: {}
-                )
+                WeatherScreen(viewModel: WeatherViewModel(model: model, service: MockWeatherService()))
             }
     }
 }

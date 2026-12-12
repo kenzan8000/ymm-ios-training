@@ -1,16 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Close" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "閉じる"
-          }
-        }
-      }
-    },
     "Couldn't Load the Weather" : {
       "localizations" : {
         "ja" : {
@@ -71,12 +61,12 @@
         }
       }
     },
-    "The weather service doesn't support this area. Close this screen and choose another area." : {
+    "The weather service doesn't support this area. Go back and choose another area." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "天気サービスはこの地域に対応していません。この画面を閉じて、別の地域を選んでください。"
+            "value" : "天気サービスはこの地域に対応していません。戻って、別の地域を選んでください。"
           }
         }
       }
