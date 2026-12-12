@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct RootView: View {
-    private let coordinator: AppCoordinator
+    @Bindable private var coordinator: AppCoordinator
 
     init(coordinator: AppCoordinator) {
         self.coordinator = coordinator
@@ -9,19 +9,15 @@ struct RootView: View {
 
     var body: some View {
         LaunchView()
-            .fullScreenCover(item: presentedRoute) { route in
-                coordinator.screen(for: route)
+            .fullScreenCover(item: $coordinator.presentedRoute) { route in
+                NavigationStack(path: $coordinator.path) {
+                    coordinator.screen(for: route)
+                        .navigationDestination(for: WeatherDetail.self) { detail in
+                            coordinator.detailScreen(for: detail)
+                        }
+                }
             }
             .onAppear { coordinator.showWeatherList() }
-    }
-
-    private var presentedRoute: Binding<Route?> {
-        Binding(
-            get: { coordinator.presentedRoute },
-            set: { route in
-                if route == nil { coordinator.closeWeatherList() }
-            }
-        )
     }
 }
 

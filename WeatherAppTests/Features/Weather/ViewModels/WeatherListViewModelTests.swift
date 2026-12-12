@@ -4,6 +4,22 @@ import Testing
 
 @MainActor
 struct WeatherListViewModelTests {
+    @Test("A list that has already loaded does not fetch again")
+    func loadIfIdleSkipsLoaded() async {
+        let gate = FetchGate()
+        let viewModel = WeatherListViewModel(service: GatedListService(gate: gate, rows: AreaWeather.samples))
+
+        let first = Task { await viewModel.loadIfIdle() }
+        await gate.waitUntilEntered()
+        await gate.open()
+        await first.value
+
+        await viewModel.loadIfIdle()
+
+        #expect(await gate.callCount == 1)
+        #expect(viewModel.phase == .loaded)
+    }
+
     @Test("Load shows the rows the service returns, in order")
     func loadRows() async {
         let rows = AreaWeather.samples

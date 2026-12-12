@@ -35,6 +35,12 @@ final class WeatherListViewModel {
         self.phase = phase
     }
 
+    /// Loads only while the list has never loaded, so appearing again does not fetch.
+    func loadIfIdle() async {
+        guard phase == .idle else { return }
+        await load()
+    }
+
     func load() async {
         switch phase {
         case .loading: return

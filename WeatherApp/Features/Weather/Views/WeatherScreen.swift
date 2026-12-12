@@ -14,6 +14,8 @@ struct WeatherScreen: View {
 
     var body: some View {
         WeatherView(viewModel: viewModel, onClose: onClose, onReload: reload)
+            .navigationTitle(viewModel.area)
+            .navigationBarTitleDisplayMode(.inline)
             .task(id: reloadID) {
                 if reloadID == 0 {
                     await viewModel.reloadIfEmpty()
@@ -34,6 +36,14 @@ struct WeatherScreen: View {
 }
 
 #Preview {
-    let model = AreaWeatherModel(area: "Tokyo", weather: .sample())
-    WeatherScreen(viewModel: WeatherViewModel(model: model, service: MockWeatherService()), onClose: {})
+    NavigationStack(path: .constant([WeatherDetail(area: "Tokyo")])) {
+        Color.clear
+            .navigationDestination(for: WeatherDetail.self) { detail in
+                let model = AreaWeatherModel(area: detail.area, weather: .sample())
+                WeatherScreen(
+                    viewModel: WeatherViewModel(model: model, service: MockWeatherService()),
+                    onClose: {}
+                )
+            }
+    }
 }

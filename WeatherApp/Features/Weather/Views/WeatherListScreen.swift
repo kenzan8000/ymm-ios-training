@@ -19,7 +19,7 @@ struct WeatherListScreen: View {
     var body: some View {
         WeatherListView(viewModel: viewModel, onSelect: onSelect)
             .task {
-                await viewModel.load()
+                await viewModel.loadIfIdle()
             }
             .onChange(of: scenePhase) { _, phase in
                 foregroundReload.handle(phase) {

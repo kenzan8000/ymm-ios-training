@@ -9,6 +9,7 @@ final class WeatherViewModel {
     private(set) var weather: Weather?
     /// Whether a reload is in flight.
     private(set) var isLoading: Bool
+    var area: String { model.area }
 
     var alertError: WeatherServiceError? {
         error == .cancelled ? nil : error

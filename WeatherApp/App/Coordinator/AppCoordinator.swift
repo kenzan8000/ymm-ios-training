@@ -4,22 +4,22 @@ import SwiftUI
 @MainActor
 @Observable
 final class AppCoordinator {
-    private(set) var presentedRoute: Route?
-    private(set) var selectedWeather: AreaWeatherModel?
+    var presentedRoute: Route? {
+        didSet {
+            if presentedRoute == nil {
+                path = []
+            }
+        }
+    }
+
+    var path: [WeatherDetail] = []
 
     private let service: any WeatherService
-
-    private var selectedWeatherBinding: Binding<AreaWeatherModel?> {
-        Binding(
-            get: { self.selectedWeather },
-            set: { model in
-                if model == nil { self.closeWeather() }
-            }
-        )
-    }
+    private let listViewModel: WeatherListViewModel
 
     init(service: any WeatherService) {
         self.service = service
+        self.listViewModel = WeatherListViewModel(service: service)
     }
 
     func showWeatherList() {
@@ -28,15 +28,14 @@ final class AppCoordinator {
 
     func closeWeatherList() {
         presentedRoute = nil
-        selectedWeather = nil
     }
 
-    func openWeather(_ model: AreaWeatherModel) {
-        selectedWeather = model
+    func openDetail(_ model: AreaWeatherModel) {
+        path = [WeatherDetail(area: model.area)]
     }
 
     func closeWeather() {
-        selectedWeather = nil
+        path = []
     }
 
     @ViewBuilder
@@ -44,17 +43,20 @@ final class AppCoordinator {
         switch route {
         case .weatherList:
             WeatherListScreen(
-                viewModel: WeatherListViewModel(service: service),
-                foregroundReload: ListForegroundReload(isWeatherScreenOpen: { self.selectedWeather != nil }),
-                onSelect: openWeather
+                viewModel: listViewModel,
+                foregroundReload: ListForegroundReload(isWeatherScreenOpen: { !self.path.isEmpty }),
+                onSelect: openDetail
             )
-                .fullScreenCover(item: selectedWeatherBinding) { model in
-                    self.weatherScreen(for: model)
-                }
         }
     }
 
-    private func weatherScreen(for model: AreaWeatherModel) -> some View {
-        WeatherScreen(viewModel: WeatherViewModel(model: model, service: service), onClose: closeWeather)
+    @ViewBuilder
+    func detailScreen(for detail: WeatherDetail) -> some View {
+        if let model = listViewModel.rows.first(where: { $0.area == detail.area }) {
+            WeatherScreen(
+                viewModel: WeatherViewModel(model: model, service: service),
+                onClose: closeWeather
+            )
+        }
     }
 }
